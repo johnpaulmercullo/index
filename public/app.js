@@ -78,9 +78,11 @@
       stream = null;
     }
     showVideo(null);
-    $('camera-pin-wrap').hidden = true;
+    $('camera-pin').textContent = '—';
+    $('camera-pin-help').textContent = 'Start the camera to generate your PIN.';
     $('stop-button').hidden = true;
     $('start-button').hidden = false;
+    $('start-button').disabled = false;
     $('join-form').hidden = false;
     $('disconnect-button').hidden = true;
     setStatus('Waiting for a connection');
@@ -174,29 +176,36 @@
       $('camera-message').textContent = 'Camera access requires HTTPS on your phone. Open this page using a trusted HTTPS address.';
       return;
     }
+    if (typeof io !== 'function') {
+      $('camera-message').textContent = 'The connection service is unavailable, so a PIN cannot be generated. Check that the app server is running and accessible.';
+      return;
+    }
     $('start-button').disabled = true;
+    $('camera-pin-help').textContent = 'Allow camera access to continue.';
     try {
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
-      showVideo(stream);
-      const connection = setupSocket();
-      connection.timeout(10000).emit('start-camera', (error, result) => {
-        if (error || !result?.ok) {
-          reset();
-          $('camera-message').textContent = 'Could not start a camera session. Please try again.';
-          return;
-        }
-        $('camera-pin').textContent = result.pin;
-        $('camera-pin-wrap').hidden = false;
-        $('stop-button').hidden = false;
-        $('start-button').hidden = true;
-        setStatus('Camera ready — waiting for a monitor');
-      });
     } catch (error) {
       reset();
       $('camera-message').textContent = error.name === 'NotAllowedError' ? 'Camera access was denied. Allow camera access in your browser settings and try again.' : 'Could not access a camera on this device. Check permissions and try again.';
-    } finally {
-      $('start-button').disabled = false;
+      return;
     }
+    showVideo(stream);
+    $('camera-pin-help').textContent = 'Connecting to the server and generating your PIN…';
+    const connection = setupSocket();
+    connection.timeout(10000).emit('start-camera', (error, result) => {
+      if (socket !== connection) return;
+      if (error || !result?.ok) {
+        reset();
+        $('camera-message').textContent = 'Could not generate a PIN because the app server did not respond. Check the connection and try again.';
+        return;
+      }
+      $('camera-pin').textContent = result.pin;
+      $('camera-pin-help').textContent = 'Enter this PIN on your laptop. It changes every time you restart.';
+      $('stop-button').hidden = false;
+      $('start-button').hidden = true;
+      $('start-button').disabled = false;
+      setStatus('Camera ready — waiting for a monitor');
+    });
   });
 
   $('join-form').addEventListener('submit', (event) => {
