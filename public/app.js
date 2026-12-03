@@ -25,10 +25,10 @@
     $('empty-copy').textContent = 'Start your camera to see a preview.';
     document.title = 'Phone camera — Nearcast';
   } else {
-    document.querySelector('.intro h1').innerHTML = 'Your laptop, <span>your monitor.</span>';
-    document.querySelector('.intro p').textContent = 'Watch your phone camera here. Your phone has its own separate camera page.';
-    document.querySelector('.header-status').lastChild.textContent = ' LAPTOP MONITOR';
-    document.title = 'Laptop monitor — Nearcast';
+    document.querySelector('.intro h1').innerHTML = 'Your admin, <span>your monitor.</span>';
+    document.querySelector('.intro p').textContent = 'Enter the PIN from your phone to watch its camera here.';
+    document.querySelector('.header-status').lastChild.textContent = ' ADMIN MONITOR';
+    document.title = 'Admin monitor — Nearcast';
   }
 
   $('copy-link').addEventListener('click', async () => {

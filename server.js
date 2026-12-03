@@ -19,7 +19,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
-app.get(['/', '/camera', '/monitor'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
+app.get(['/', '/camera', '/monitor', '/admin'], (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const keyPath = process.env.TLS_KEY_PATH;
 const certPath = process.env.TLS_CERT_PATH;
