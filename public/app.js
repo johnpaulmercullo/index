@@ -1,5 +1,5 @@
 (() => {
-  const isCamera = location.pathname === '/camera';
+  const isCamera = /^\/camera\/?$/.test(location.pathname);
   const $ = (id) => document.getElementById(id);
   const video = $('video');
   const frame = $('video-frame');
@@ -13,13 +13,33 @@
 
   cameraControls.hidden = !isCamera;
   monitorControls.hidden = isCamera;
+  document.body.classList.add(isCamera ? 'camera-page' : 'monitor-page');
   video.muted = true;
+  $('camera-link').value = new URL('/camera', location.origin).href;
   if (isCamera) {
+    document.querySelector('.intro h1').innerHTML = 'Your phone, <span>your camera.</span>';
+    document.querySelector('.intro p').textContent = 'This device sends the video. Watch it separately on your laptop.';
+    document.querySelector('.header-status').lastChild.textContent = ' PHONE CAMERA';
     $('view-title').innerHTML = 'Camera preview <span class="heading-dot">.</span>';
     $('empty-title').textContent = 'Your view starts here';
     $('empty-copy').textContent = 'Start your camera to see a preview.';
-    document.title = 'Camera — Nearcast';
+    document.title = 'Phone camera — Nearcast';
+  } else {
+    document.querySelector('.intro h1').innerHTML = 'Your laptop, <span>your monitor.</span>';
+    document.querySelector('.intro p').textContent = 'Watch your phone camera here. Your phone has its own separate camera page.';
+    document.querySelector('.header-status').lastChild.textContent = ' LAPTOP MONITOR';
+    document.title = 'Laptop monitor — Nearcast';
   }
+
+  $('copy-link').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText($('camera-link').value);
+      $('copy-status').textContent = 'Camera link copied.';
+    } catch {
+      $('camera-link').select();
+      $('copy-status').textContent = 'Select and copy the camera link above.';
+    }
+  });
 
   function setStatus(text, live = false) {
     $('connection-status').textContent = text;
